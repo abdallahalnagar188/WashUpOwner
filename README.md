@@ -13,12 +13,71 @@ permissions, discounts and audit rules stay on the server.
 - iOS builds run from the Codemagic Workflow Editor, started by hand on `main`. Bump the build number in `pubspec.yaml` first. Android is built outside Codemagic.
 - Shared look: theme, fonts and base widgets come from the customer app.
 
+## Environments
+
+The app talks to one thing only: the partner portal API. Which portal it talks to is
+chosen at build time, with no code edit, from the files in `env/` (public values only
+— never a secret or a `service_role` key):
+
+| Environment | Portal API | Database |
+|---|---|---|
+| **stage** (default) | `https://washup-vendor.vercel.app/api/v1` | `tbcmgdwzarfdgzzmmele` |
+| **production** | `https://washup-partners.vercel.app/api/v1` | `euvtntyurffaeetyifrz` |
+
+Without `--dart-define-from-file` the build is **stage**, so `flutter run`, the tests
+and CI behave exactly as they did before. Today's store builds are stage builds.
+
 ## Run
 
 ```bash
 flutter pub get
-flutter run
 ```
+
+```bash
+flutter run --dart-define-from-file=env/stage.json
+```
+
+```bash
+flutter run --dart-define-from-file=env/production.json
+```
+
+## Build
+
+Android, stage:
+
+```bash
+flutter build apk --release --dart-define-from-file=env/stage.json
+```
+
+```bash
+flutter build appbundle --release --dart-define-from-file=env/stage.json
+```
+
+Android, production:
+
+```bash
+flutter build apk --release --dart-define-from-file=env/production.json
+```
+
+```bash
+flutter build appbundle --release --dart-define-from-file=env/production.json
+```
+
+iOS (the archive is built and uploaded from the Codemagic Workflow Editor; add the same
+flag to its build command there):
+
+```bash
+flutter build ipa --release --dart-define-from-file=env/stage.json
+```
+
+```bash
+flutter build ipa --release --dart-define-from-file=env/production.json
+```
+
+A release build needs the upload key in `android/key.properties` (GAP-056). Both
+environments share one application id (`com.alnagar.washup.owner`), so a stage build and
+a production build cannot sit on the same phone at the same time — the second install
+replaces the first.
 
 ## Checks
 

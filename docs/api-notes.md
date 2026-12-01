@@ -3,7 +3,9 @@
 Read from the vendor dashboard on 2026-11-01, because the API has no written
 documentation yet. Replace this file when the web developer shares one.
 
-- Base URL: `https://washup-vendor.vercel.app/api/v1`
+- Base URL: `https://washup-vendor.vercel.app/api/v1` (stage, the default). Production is
+  `https://washup-partners.vercel.app/api/v1`; the build picks one through `API_BASE_URL`
+  (`--dart-define-from-file=env/<env>.json`, see `env/README.md`).
 - Replies: `{status, message, data, meta?, pagination?}`. Errors carry an Arabic
   `message` and 4xx/5xx codes.
 - Auth: `Authorization: Bearer <access_token>`. On 401 call refresh once, then

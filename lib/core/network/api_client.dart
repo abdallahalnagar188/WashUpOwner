@@ -33,7 +33,13 @@ class ApiPage<T> {
 /// HTTP for `/api/v1`. Sends the access token, refreshes it once on 401 with a
 /// single shared refresh, and unwraps `{status, message, data}`.
 class ApiClient {
-  static const String baseUrl = 'https://washup-vendor.vercel.app/api/v1';
+  /// Portal API this build talks to. Chosen at build time, stage by default, so
+  /// `flutter run`, the tests and CI stay on stage:
+  /// `flutter build … --dart-define-from-file=env/production.json` (see env/README.md).
+  static const String baseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'https://washup-vendor.vercel.app/api/v1',
+  );
 
   final Dio _dio;
   final TokenStore _tokens;
